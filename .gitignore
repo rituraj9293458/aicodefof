@@ -1,0 +1,21 @@
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache & compiled bytecode
+__pycache__/
+*.pyc
+
+# Secrets and API keys (never upload these)
+.env
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and local generated data (useful if you add them later)
+*.log
+*.db
+*.sqlite3
