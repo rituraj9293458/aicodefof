@@ -3,9 +3,9 @@ from prompt import prompt
 from langchain_core.messages import SystemMessage
 from langchain_core.messages import HumanMessage
 from langchain_core.messages import AIMessage
-
-
-chain=prompt|llm
+from aistructured import RAGoutput
+struc_llm=llm.with_structured_output(RAGoutput)
+chain=prompt|struc_llm
 history=[]
 while True:
     q=input("YOU: ")
