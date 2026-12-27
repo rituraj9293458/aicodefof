@@ -42,3 +42,12 @@ query_tokens = bm25s.tokenize(
     lower=True,
     stopwords="en"
 )
+results,scores=retriever.retrieve(query_tokens,k=min(3, len(chunks)))
+retrieved_chunks = []
+
+for idx in results[0]:
+    retrieved_chunks.append(chunks[idx])
+for chunk in retrieved_chunks:
+    print("Chunk ID:", chunk["id"])
+    print(chunk["text"])
+    print("-" * 50)
