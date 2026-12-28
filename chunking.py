@@ -2,6 +2,9 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 import pymupdf
 import bm25s
 import Stemmer
+from rapidfuzz import process
+from rapidfuzz.distance import Levenshtein
+
 pdfpath = "story/clock.pdf"
 doc = pymupdf.open(pdfpath)
 
@@ -31,16 +34,23 @@ for piece in pieces:
     idx += 1
 
 corpus = []
-Stemmer=Stemmer.Stemmer("english")
+stemmer=Stemmer.Stemmer("english")
 for chunk in chunks:
     corpus.append(chunk["text"])
+raw_tokens=bm25s.tokenize(
+    corpus,
+    lower=True,
+    stopwords="en",
+    return_ids=True
+)
+vocabulary = list(raw_tokens.vocab.keys())
 
 corpus_tokens = bm25s.tokenize(
     corpus,
     lower=True,
     stopwords="en",
     return_ids=True,
-    Stemmer=Stemmer
+    Stemmer=stemmer
 )
 
 retriever = bm25s.BM25(
@@ -52,12 +62,12 @@ retriever.index(corpus_tokens)
 
 
 def search(query):
-
+   
     query_tokens = bm25s.tokenize(
         [query],
         lower=True,
         stopwords="en",
-        Stemmer=Stemmer
+        Stemmer=stemmer
     )
 
     results, scores = retriever.retrieve(
