@@ -1,7 +1,7 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import pymupdf
 import bm25s
-
+import Stemmer
 pdfpath = "story/clock.pdf"
 doc = pymupdf.open(pdfpath)
 
@@ -31,7 +31,7 @@ for piece in pieces:
     idx += 1
 
 corpus = []
-
+Stemmer=Stemmer.Stemmer("english")
 for chunk in chunks:
     corpus.append(chunk["text"])
 
@@ -39,7 +39,8 @@ corpus_tokens = bm25s.tokenize(
     corpus,
     lower=True,
     stopwords="en",
-    return_ids=True
+    return_ids=True,
+    Stemmer=Stemmer
 )
 
 retriever = bm25s.BM25(
@@ -55,7 +56,8 @@ def search(query):
     query_tokens = bm25s.tokenize(
         [query],
         lower=True,
-        stopwords="en"
+        stopwords="en",
+        Stemmer=Stemmer
     )
 
     results, scores = retriever.retrieve(

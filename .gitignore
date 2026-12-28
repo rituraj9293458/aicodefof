@@ -19,3 +19,4 @@ Thumbs.db
 *.log
 *.db
 *.sqlite3
+test.py
