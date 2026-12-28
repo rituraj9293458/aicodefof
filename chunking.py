@@ -4,7 +4,7 @@ import bm25s
 import Stemmer
 from rapidfuzz import process
 from rapidfuzz.distance import Levenshtein
-
+import re
 pdfpath = "story/clock.pdf"
 doc = pymupdf.open(pdfpath)
 
@@ -50,7 +50,7 @@ corpus_tokens = bm25s.tokenize(
     lower=True,
     stopwords="en",
     return_ids=True,
-    Stemmer=stemmer
+    stemmer=stemmer
 )
 
 retriever = bm25s.BM25(
@@ -67,7 +67,7 @@ def search(query):
         [query],
         lower=True,
         stopwords="en",
-        Stemmer=stemmer
+        stemmer=stemmer
     )
 
     results, scores = retriever.retrieve(
@@ -81,3 +81,42 @@ def search(query):
         retrieved_chunks.append(chunks[idx])
 
     return retrieved_chunks
+def correct_word(word):
+
+    if word in raw_tokens.vocab:
+        return word
+
+    result = process.extractOne(
+        word,
+        vocabulary,
+        scorer=Levenshtein.normalized_similarity,
+        score_cutoff=0.8
+    )
+
+    if result is not None:
+        return result[0]
+
+    return word
+def correct_query(query):
+
+    words = bm25s.tokenize(
+        [query],
+        lower=True,
+        stopwords="en",
+        return_ids=False
+    )[0]
+
+    for word in words:
+
+        corrected = correct_word(word)
+
+        if corrected != word:
+
+            query = re.sub(
+                r"\b" + re.escape(word) + r"\b",
+                corrected,
+                query,
+                flags=re.IGNORECASE
+            )
+
+    return query
