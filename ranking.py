@@ -6,7 +6,9 @@ def hybrid_search(query):
     corrected_query=correct_query(query)
     bm25_results = search(corrected_query)
     dense_results = embedresults(query)
-
+    k = 60
+    bm25_weight = 0.35
+    dense_weight = 0.65
     rrf_scores = {}
     k = 60
 
@@ -15,7 +17,7 @@ def hybrid_search(query):
 
         chunk_id = bm25_results[i]["id"]
         rank = i + 1
-        score = 1 / (k + rank)
+        score = bm25_weight / (k + rank)
 
         rrf_scores[chunk_id] = score
 
@@ -24,8 +26,7 @@ def hybrid_search(query):
 
         chunk_id = dense_results[i]["id"]
         rank = i + 1
-        score = 1 / (k + rank)
-
+        score = dense_weight / (k + rank)
         if chunk_id in rrf_scores:
             rrf_scores[chunk_id] += score
         else:
