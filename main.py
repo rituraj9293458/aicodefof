@@ -23,7 +23,6 @@ while True:
     print("Corrected query:", cword)
 
     retrieved_chunks = search(cword)
-    retrieved_chunks = search(cword)
 
     context = ""
 
